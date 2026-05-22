@@ -1,110 +1,74 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
-
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.15 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-};
+import { heroReveal, stagger } from "@/lib/animations";
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen bg-ivory overflow-hidden">
-      <div className="mx-auto max-w-7xl grid lg:grid-cols-2 gap-8 lg:gap-16 items-center px-6 pt-28 pb-16 lg:pt-32 lg:pb-24">
-        {/* Text */}
+    <section
+      id="top"
+      className="relative min-h-[90svh] lg:min-h-[94vh] overflow-hidden bg-bark"
+    >
+      {/* Background photograph — portrait on mobile, landscape on desktop. */}
+      <picture>
+        <source media="(min-width: 768px)" srcSet="/menu/hero-main.jpg" />
+        <img
+          src="/menu/hero-main-mobile.jpg"
+          alt="리스카페 매장 — 빈티지 LP가 걸린 벽과 김이 오르는 클램 차우더"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </picture>
+
+      {/* Text-protection vignettes — bottom-up on mobile, left-to-right on desktop. */}
+      <div className="absolute inset-0 bg-gradient-to-t from-forest-900 via-forest-900/35 to-transparent md:hidden" />
+      <div className="absolute inset-0 hidden md:block bg-gradient-to-r from-forest-900/95 via-forest-900/55 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-forest-900/45 to-transparent" />
+
+      {/* Copy */}
+      <div className="relative z-10 mx-auto flex min-h-[90svh] lg:min-h-[94vh] max-w-[1280px] items-end md:items-center px-6 lg:px-8 pb-16 pt-28 md:py-32">
         <motion.div
-          variants={container}
+          variants={stagger}
           initial="hidden"
           animate="visible"
-          className="flex flex-col gap-6"
+          className="flex max-w-[600px] flex-col gap-6"
         >
-          <motion.p
-            variants={item}
-            className="text-[11px] tracking-[0.3em] text-brown-lt uppercase"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Established 2020 / 판교
-          </motion.p>
+          <motion.span variants={heroReveal} className="eyebrow eyebrow--on-dark">
+            EST. 2020 · 판교 · 정자 · 여의도
+          </motion.span>
 
           <motion.h1
-            variants={item}
-            className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold italic leading-[1.15] text-brown"
-            style={{ fontFamily: "var(--font-serif)" }}
+            variants={heroReveal}
+            className="text-cream-50"
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(2.5rem, 6.4vw, 4.5rem)",
+              lineHeight: 1.08,
+              letterSpacing: "-0.02em",
+              textWrap: "balance",
+            }}
           >
-            샌프란시스코의
-            <br />
-            활기가 담긴,
-            <br />
-            캐주얼 아메리칸
-            <br />
+            샌프란시스코의 활기가 담긴,{" "}
+            <span style={{ fontFamily: "var(--font-dm-serif)" }}>American</span>{" "}
             다이너.
           </motion.h1>
 
           <motion.p
-            variants={item}
-            className="text-base text-brown-mid max-w-sm leading-relaxed font-light"
+            variants={heroReveal}
+            className="max-w-[440px] text-[17px] leading-relaxed text-cream-200"
           >
-            판교 &middot; 정자 &middot; 여의도에서 만나는
-            아낌없이 담아낸, 넉넉하고 따뜻한 미 서부식 한 끼.
+            판교 · 정자 · 여의도에서 만나는 아낌없이 담아낸, 넉넉하고 따뜻한 미
+            서부식 한 끼.
           </motion.p>
 
-          <motion.div variants={item} className="flex flex-wrap gap-4 mt-2">
-            <a
-              href="#menu"
-              className="inline-flex items-center px-7 py-3 bg-burgundy text-cream text-[11px] tracking-[0.2em] uppercase hover:bg-burgundy-lt transition-colors"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+          <motion.div variants={heroReveal} className="mt-2 flex flex-wrap gap-3">
+            <a href="#menu" className="btn btn--cream btn--lg">
               메뉴 보기
             </a>
-            <a
-              href="#story"
-              className="inline-flex items-center px-7 py-3 border border-brown text-brown text-[11px] tracking-[0.2em] uppercase hover:bg-brown hover:text-cream transition-colors"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <a href="#story" className="btn btn--ghost-light btn--lg">
               우리 이야기
             </a>
           </motion.div>
-        </motion.div>
-
-        {/* Image */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="relative"
-        >
-          <div className="relative aspect-[4/5] lg:aspect-[3/4] w-full">
-            <Image
-              src="/menu/hero-main.jpg"
-              alt="리스카페 레스토랑 분위기"
-              fill
-              priority
-              className="object-cover brightness-90 sepia-[0.1]"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
-          </div>
-
-          {/* Quote overlay — bottom right of image */}
-          <div className="absolute bottom-6 right-0 translate-x-2 lg:translate-x-8 bg-forest p-5 max-w-[240px] shadow-lg">
-            <p
-              className="text-cream/90 text-sm italic leading-relaxed mb-2"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              &ldquo;미국 감성 제대로 나는 분위기.&rdquo;
-            </p>
-            <p
-              className="text-cream/50 text-[10px] tracking-[0.15em] uppercase"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              &mdash; 네이버 블로그 리뷰
-            </p>
-          </div>
         </motion.div>
       </div>
     </section>

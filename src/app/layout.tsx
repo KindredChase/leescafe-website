@@ -1,21 +1,36 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Lato } from "next/font/google";
+import localFont from "next/font/local";
+import { DM_Serif_Display, Noto_Serif_KR } from "next/font/google";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
+/* Pretendard — body & UI. Korean-supporting variable font, from the
+   Lee's Cafe design handoff. */
+const pretendard = localFont({
+  src: "../fonts/PretendardVariable.woff2",
+  variable: "--font-pretendard",
+  weight: "45 920",
+  display: "swap",
 });
 
-const lato = Lato({
-  variable: "--font-lato",
+/* DM Serif Display — Latin display serif (wordmark, English accents). */
+const dmSerif = DM_Serif_Display({
+  variable: "--font-dm-serif",
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+/* Noto Serif KR — Korean display serif companion to DM Serif Display. */
+const notoSerifKr = Noto_Serif_KR({
+  variable: "--font-noto-serif-kr",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://leescafe.kr"),
   title: "Lees Cafe | 캐주얼 아메리칸 다이너",
   description:
     "2020년 판교에서 시작한 캐주얼 아메리칸 다이너 리스카페. 판교 · 정자 · 여의도에서 만나는 넉넉하고 따뜻한 미 서부식 브런치 & 디너.",
@@ -33,7 +48,7 @@ export const metadata: Metadata = {
     title: "Lees Cafe | 캐주얼 아메리칸 다이너",
     description:
       "판교 · 정자 · 여의도에서 만나는 넉넉하고 따뜻한 미 서부식 브런치 & 디너.",
-    url: "https://leescafe.vercel.app",
+    url: "https://leescafe.kr",
     siteName: "Lees Cafe",
     locale: "ko_KR",
     type: "website",
@@ -46,13 +61,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${playfair.variable} ${lato.variable}`}>
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html
+      lang="ko"
+      className={`${pretendard.variable} ${dmSerif.variable} ${notoSerifKr.variable}`}
+    >
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

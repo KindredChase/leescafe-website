@@ -1,59 +1,107 @@
-import Image from "next/image";
 import { brand, locations } from "@/lib/data";
+import { MapPin, Phone, Camera, Map } from "lucide-react";
+
+const quickLinks = [
+  { label: "메뉴", href: "#menu" },
+  { label: "이야기", href: "#story" },
+  { label: "공간", href: "#space" },
+  { label: "지점", href: "#locations" },
+];
+
+function ColTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h3
+      className="relative mb-6 pb-4 text-[13px] font-bold uppercase text-cream-50"
+      style={{ letterSpacing: "0.16em" }}
+    >
+      {children}
+      <span className="absolute bottom-1.5 left-0 h-[3px] w-14 bg-bark" />
+    </h3>
+  );
+}
 
 export default function Footer() {
   return (
-    <footer className="py-16 bg-ivory-dark">
-      <div className="mx-auto max-w-7xl px-6">
-        {/* Top row */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+    <footer className="bg-forest-800 text-cream-50">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-8 pt-16 pb-8">
+        <div className="grid gap-12 border-b border-[var(--border-on-dark)] pb-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
           {/* Brand */}
-          <div className="lg:col-span-1">
-            <Image
-              src="/menu/LeesCafe Logo.png"
-              alt="Lees Cafe"
-              width={64}
-              height={64}
-              className="h-12 w-auto mb-3"
-            />
-            <p className="text-sm text-brown-mid leading-relaxed">
-              {brand.tagline}. 판교 백현동에서 시작해
-              사람과 사람을 연결합니다.
+          <div>
+            <div
+              className="leading-none text-cream-50"
+              style={{ fontFamily: "var(--font-dm-serif)", fontSize: "52px" }}
+            >
+              Lees
+            </div>
+            <div
+              className="mt-2 text-[11px] font-semibold uppercase text-cream-300"
+              style={{ letterSpacing: "0.32em" }}
+            >
+              Cafe · 리스카페
+            </div>
+            <p className="mt-6 max-w-[280px] text-[14px] leading-relaxed text-cream-200">
+              {brand.tagline}. 2020년 판교 백현동에서 시작해, 넉넉하고 따뜻한 미
+              서부식 한 끼를 대접합니다.
             </p>
           </div>
 
-          {/* Menu */}
+          {/* Quick links */}
+          <nav>
+            <ColTitle>바로가기</ColTitle>
+            <ul className="flex flex-col gap-3">
+              {quickLinks.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    className="text-[14px] text-cream-200 transition-colors hover:text-cream-50"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Hours */}
           <div>
-            <p
-              className="text-[10px] tracking-[0.2em] text-brown-lt uppercase mb-4"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Menu
-            </p>
-            <ul className="space-y-2 text-sm text-brown-mid">
-              <li><a href="#menu" className="hover:text-burgundy transition-colors">브런치</a></li>
-              <li><a href="#menu" className="hover:text-burgundy transition-colors">메인 디쉬</a></li>
-              <li><a href="#menu" className="hover:text-burgundy transition-colors">시즌 메뉴</a></li>
+            <ColTitle>운영시간</ColTitle>
+            <ul className="flex flex-col gap-3 text-[14px] text-cream-200">
+              {locations.map((loc) => (
+                <li key={loc.id} className="flex justify-between gap-4">
+                  <span className="text-cream-50">{loc.name}</span>
+                  <span>{loc.hours.replace("매일 ", "")}</span>
+                </li>
+              ))}
+              <li className="mt-1 text-[13px] text-cream-300">연중무휴</li>
             </ul>
           </div>
 
-          {/* Social */}
+          {/* Find us */}
           <div>
-            <p
-              className="text-[10px] tracking-[0.2em] text-brown-lt uppercase mb-4"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Social
-            </p>
-            <ul className="space-y-2 text-sm text-brown-mid">
+            <ColTitle>찾아오기</ColTitle>
+            <ul className="flex flex-col gap-3 text-[14px] text-cream-200">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <span>{locations[0].address}</span>
+              </li>
+              <li>
+                <a
+                  href={`tel:${locations[2].phone}`}
+                  className="flex items-center gap-2.5 transition-colors hover:text-cream-50"
+                >
+                  <Phone className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  {locations[2].phone}
+                </a>
+              </li>
               <li>
                 <a
                   href={brand.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-burgundy transition-colors"
+                  className="flex items-center gap-2.5 transition-colors hover:text-cream-50"
                 >
-                  Instagram
+                  <Camera className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                  {brand.instagram}
                 </a>
               </li>
               <li>
@@ -61,47 +109,22 @@ export default function Footer() {
                   href={locations[0].naverUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-burgundy transition-colors"
+                  className="flex items-center gap-2.5 transition-colors hover:text-cream-50"
                 >
+                  <Map className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                   네이버 지도
                 </a>
               </li>
             </ul>
           </div>
-
-          {/* Locations */}
-          <div>
-            <p
-              className="text-[10px] tracking-[0.2em] text-brown-lt uppercase mb-4"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Locations
-            </p>
-            <ul className="space-y-2 text-sm text-brown-mid">
-              {locations.map((loc) => (
-                <li key={loc.id}>
-                  <a
-                    href={loc.naverUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-burgundy transition-colors"
-                  >
-                    {loc.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
-        {/* Divider + bottom */}
-        <div className="border-t border-brown-lt/20 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-[11px] text-brown-lt">
-            &copy; {new Date().getFullYear()} {brand.name} &middot; {brand.tagline}
-          </p>
-          <p className="text-[11px] text-brown-lt">
-            판교 &middot; 정자 &middot; 여의도
-          </p>
+        {/* Bottom */}
+        <div className="flex flex-col items-center justify-between gap-2 pt-7 text-[12px] text-cream-300 sm:flex-row">
+          <span style={{ letterSpacing: "0.04em" }}>
+            © {new Date().getFullYear()} {brand.name}
+          </span>
+          <span style={{ letterSpacing: "0.04em" }}>판교 · 정자 · 여의도</span>
         </div>
       </div>
     </footer>

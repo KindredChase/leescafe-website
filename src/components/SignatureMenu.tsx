@@ -5,37 +5,31 @@ import { motion } from "framer-motion";
 import { fadeInUp, stagger } from "@/lib/animations";
 import { menus, brand } from "@/lib/data";
 
-const tagColors: Record<string, string> = {
-  Best: "bg-burgundy text-cream",
-  Signature: "bg-forest text-cream",
-  Popular: "bg-brown text-cream",
-  Must: "bg-burgundy-lt text-cream",
-};
-
 export default function SignatureMenu() {
   return (
-    <section id="menu" className="py-24 lg:py-32 bg-ivory">
-      <div className="mx-auto max-w-7xl px-6">
+    <section id="menu" className="bg-cream-100 py-24 lg:py-32">
+      <div className="mx-auto max-w-[1280px] px-6 lg:px-8">
         <motion.div
           variants={stagger}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >
-          {/* Header row */}
-          <div className="flex items-end justify-between mb-12">
+          {/* Header */}
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <motion.p
-                variants={fadeInUp}
-                className="text-[11px] tracking-[0.3em] text-brown-lt uppercase mb-3"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
+              <motion.span variants={fadeInUp} className="eyebrow">
                 The Selection
-              </motion.p>
+              </motion.span>
               <motion.h2
                 variants={fadeInUp}
-                className="text-3xl sm:text-4xl font-bold italic text-brown"
-                style={{ fontFamily: "var(--font-serif)" }}
+                className="mt-5 text-forest-800"
+                style={{
+                  fontFamily: "var(--font-display)",
+                  fontSize: "clamp(2rem, 3.8vw, 3rem)",
+                  lineHeight: 1.1,
+                  letterSpacing: "-0.02em",
+                }}
               >
                 시그니처 메뉴
               </motion.h2>
@@ -45,37 +39,36 @@ export default function SignatureMenu() {
               href={brand.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex text-[11px] tracking-[0.15em] text-burgundy uppercase hover:text-burgundy-lt transition-colors"
-              style={{ fontFamily: "var(--font-display)" }}
+              className="hidden text-[14px] font-semibold text-forest-700 underline-offset-4 hover:underline sm:inline-flex"
             >
-              전체 메뉴 보기 &rarr;
+              전체 메뉴 보기 →
             </motion.a>
           </div>
 
-          {/* Card Grid */}
+          {/* Card grid */}
           <motion.div
             variants={stagger}
-            className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {menus.map((menu, i) => (
-              <motion.div
+            {menus.map((menu) => (
+              <motion.article
                 key={menu.id}
                 variants={fadeInUp}
-                className="group bg-cream overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-300"
+                className="lift-shadow group flex flex-col overflow-hidden rounded-[18px] bg-cream-50"
               >
-                {/* Image */}
+                {/* Photo */}
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <Image
                     src={menu.image}
                     alt={menu.name}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover transition-transform duration-[360ms] ease-[var(--ease-out)] group-hover:scale-[1.04]"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   />
                   {menu.tag && (
                     <span
-                      className={`absolute top-3 left-3 px-3 py-1 text-[10px] tracking-[0.15em] uppercase ${tagColors[menu.tag] || "bg-brown text-cream"}`}
-                      style={{ fontFamily: "var(--font-display)" }}
+                      className="absolute left-3 top-3 rounded-full bg-forest-800 px-3 py-1 text-[10px] font-semibold uppercase text-cream-50"
+                      style={{ letterSpacing: "0.14em" }}
                     >
                       {menu.tag}
                     </span>
@@ -83,57 +76,48 @@ export default function SignatureMenu() {
                 </div>
 
                 {/* Content */}
-                <div className="p-5">
-                  <h3
-                    className="text-lg font-bold text-brown mb-2"
-                    style={{ fontFamily: "var(--font-serif)" }}
+                <div className="flex flex-1 flex-col gap-2 p-6">
+                  <span
+                    className="text-[10px] font-semibold uppercase text-fg-subtle"
+                    style={{ letterSpacing: "0.16em" }}
                   >
+                    {menu.nameEn}
+                  </span>
+                  <h3 className="text-[18px] font-semibold leading-snug text-forest-800">
                     {menu.name}
                   </h3>
-                  <p className="text-sm text-brown-mid leading-relaxed">
+                  <p className="text-[14px] leading-relaxed text-fg-muted">
                     {menu.desc}
                   </p>
                 </div>
-              </motion.div>
+              </motion.article>
             ))}
           </motion.div>
 
-          {/* Mobile: full menu link */}
-          <motion.div variants={fadeInUp} className="mt-8 sm:hidden text-center">
-            <a
-              href={brand.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] tracking-[0.15em] text-burgundy uppercase"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              전체 메뉴 보기 &rarr;
-            </a>
-          </motion.div>
-
-          {/* Bottom Note */}
+          {/* Footnote */}
           <motion.div
             variants={fadeInUp}
-            className="mt-12 border border-dashed border-brown-lt/50 p-6 text-center"
+            className="mt-12 rounded-[18px] bg-cream-50 p-7 text-center"
+            style={{ boxShadow: "var(--shadow-sm)" }}
           >
-            <p className="text-sm text-brown-mid">
-              전체 메뉴·가격·시즌 메뉴는{" "}
+            <p className="text-[15px] leading-relaxed text-fg-muted">
+              전체 메뉴 · 가격 · 시즌 메뉴는{" "}
               <a
                 href="https://map.naver.com/p/search/리스카페"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-burgundy underline underline-offset-2"
+                className="font-semibold text-forest-700 underline underline-offset-4"
               >
                 네이버 지도
-              </a>
-              {" "}또는{" "}
+              </a>{" "}
+              또는{" "}
               <a
                 href={brand.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-burgundy underline underline-offset-2"
+                className="font-semibold text-forest-700 underline underline-offset-4"
               >
-                인스타그램({brand.instagram})
+                인스타그램 {brand.instagram}
               </a>
               에서 확인해 주세요.
             </p>
