@@ -140,8 +140,8 @@ export const visitGuide = [
 ];
 
 export const spaceFeatures = [
-  { icon: "music", title: "빈티지 팝 & 재즈", desc: "경쾌한 빈티지 팝이 채우는 활기찬 다이너 공간" },
-  { icon: "sun", title: "브런치 타임", desc: "햇살 좋은 낮, 넉넉한 미 서부식 브런치 한 끼" },
-  { icon: "gem", title: "다이너 디테일", desc: "미국 다이너 감성의 세심한 소품과 인테리어" },
-  { icon: "sparkles", title: "디너 타임", desc: "따뜻한 조명과 친절한 에너지가 채우는 저녁" },
+  { icon: "music", title: "빈티지 팝 & 재즈", desc: "경쾌한 빈티지 팝이 채우는 활기찬 다이너 공간", image: "/space/space-vintage.webp" },
+  { icon: "sun", title: "브런치 타임", desc: "햇살 좋은 낮, 넉넉한 미 서부식 브런치 한 끼", image: "/space/space-brunch.webp" },
+  { icon: "gem", title: "다이너 디테일", desc: "미국 다이너 감성의 세심한 소품과 인테리어", image: "/space/space-detail.webp" },
+  { icon: "sparkles", title: "디너 타임", desc: "따뜻한 조명과 친절한 에너지가 채우는 저녁", image: "/space/space-dinner.webp" },
 ];
