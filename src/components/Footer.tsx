@@ -1,5 +1,6 @@
 import { brand, locations } from "@/lib/data";
 import { MapPin, Phone, Camera, Map } from "lucide-react";
+import InstallTrigger from "./InstallTrigger";
 
 const quickLinks = [
   { label: "메뉴", href: "#menu" },
@@ -59,6 +60,9 @@ export default function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <InstallTrigger />
+              </li>
             </ul>
           </nav>
 

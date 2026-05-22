@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { DM_Serif_Display, Noto_Serif_KR } from "next/font/google";
+import InstallGuide from "@/components/InstallGuide";
 import "./globals.css";
 
 /* Pretendard — body & UI. Korean-supporting variable font, from the
@@ -53,6 +54,27 @@ export const metadata: Metadata = {
     locale: "ko_KR",
     type: "website",
   },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Lees Cafe",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#074701",
 };
 
 export default function RootLayout({
@@ -65,7 +87,10 @@ export default function RootLayout({
       lang="ko"
       className={`${pretendard.variable} ${dmSerif.variable} ${notoSerifKr.variable}`}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        <InstallGuide />
+      </body>
     </html>
   );
 }

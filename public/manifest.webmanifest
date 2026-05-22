@@ -1,0 +1,26 @@
+{
+  "name": "Lees Cafe · 리스카페",
+  "short_name": "Lees Cafe",
+  "description": "캐주얼 아메리칸 다이너 리스카페 — 판교 · 정자 · 여의도",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "ko",
+  "theme_color": "#074701",
+  "background_color": "#074701",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
