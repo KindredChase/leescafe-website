@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminGuard";
-import { getAdminDb } from "@/lib/firebaseAdmin";
+import { setDocMerge, deleteDocument } from "@/lib/firestoreRest";
 import { bustLiveCache } from "@/lib/dataLive";
 
 function genId(): string {
@@ -35,20 +35,15 @@ export async function POST(req: Request) {
   if (Date.parse(endAt) < Date.parse(startAt))
     return NextResponse.json({ ok: false, error: "invalid_range" }, { status: 400 });
 
-  const db = getAdminDb();
-  if (!db) return NextResponse.json({ ok: false, error: "no_db" }, { status: 500 });
-
-  await db.collection("notices").doc(id).set(
-    {
-      title,
-      body: bodyText,
-      startAt,
-      endAt,
-      important,
-      updatedAt: Date.now(),
-    },
-    { merge: true }
-  );
+  const ok = await setDocMerge("notices", id, {
+    title,
+    body: bodyText,
+    startAt,
+    endAt,
+    important,
+    updatedAt: Date.now(),
+  });
+  if (!ok) return NextResponse.json({ ok: false, error: "write_failed" }, { status: 500 });
   bustLiveCache();
   return NextResponse.json({ ok: true, id });
 }
@@ -61,10 +56,8 @@ export async function DELETE(req: Request) {
   const id = url.searchParams.get("id") ?? "";
   if (!id) return NextResponse.json({ ok: false, error: "missing_id" }, { status: 400 });
 
-  const db = getAdminDb();
-  if (!db) return NextResponse.json({ ok: false, error: "no_db" }, { status: 500 });
-
-  await db.collection("notices").doc(id).delete();
+  const ok = await deleteDocument("notices", id);
+  if (!ok) return NextResponse.json({ ok: false, error: "delete_failed" }, { status: 500 });
   bustLiveCache();
   return NextResponse.json({ ok: true });
 }

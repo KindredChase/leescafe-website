@@ -1,6 +1,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { getAdminDb } from "./firebaseAdmin";
+import { listCollection, type FirestoreDoc } from "./firestoreRest";
 import { locations as defaultLocations, menus as defaultMenus, type Location, type Menu } from "./data";
 
 export type Notice = {
@@ -52,53 +52,35 @@ function mergeMenu(base: Menu, o: Record<string, unknown> | undefined): Menu {
   };
 }
 
-async function fetchOverridesMap(collection: string): Promise<Map<string, Record<string, unknown>>> {
-  const db = getAdminDb();
-  if (!db) return new Map();
-  try {
-    const snap = await db.collection(collection).get();
-    const map = new Map<string, Record<string, unknown>>();
-    snap.forEach((doc) => map.set(doc.id, doc.data() as Record<string, unknown>));
-    return map;
-  } catch (err) {
-    console.error(`[dataLive] fetch ${collection} failed:`, err);
-    return new Map();
-  }
+function toMap(docs: FirestoreDoc[]): Map<string, Record<string, unknown>> {
+  const m = new Map<string, Record<string, unknown>>();
+  for (const d of docs) m.set(d.id, d.data);
+  return m;
 }
 
 export async function getLocations(): Promise<Location[]> {
-  const overrides = await fetchOverridesMap("locations");
+  const overrides = toMap(await listCollection("locations"));
   return defaultLocations.map((loc) => mergeLocation(loc, overrides.get(loc.id)));
 }
 
 export async function getMenus(): Promise<Menu[]> {
-  const overrides = await fetchOverridesMap("menus");
+  const overrides = toMap(await listCollection("menus"));
   return defaultMenus.map((m) => mergeMenu(m, overrides.get(String(m.id))));
 }
 
 export async function getNotices(): Promise<Notice[]> {
-  const db = getAdminDb();
-  if (!db) return [];
-  try {
-    const snap = await db.collection("notices").orderBy("updatedAt", "desc").get();
-    const out: Notice[] = [];
-    snap.forEach((doc) => {
-      const d = doc.data();
-      out.push({
-        id: doc.id,
-        title: asString(d.title),
-        body: asString(d.body),
-        startAt: asString(d.startAt),
-        endAt: asString(d.endAt),
-        important: Boolean(d.important),
-        updatedAt: Number(d.updatedAt ?? 0),
-      });
-    });
-    return out;
-  } catch (err) {
-    console.error("[dataLive] fetch notices failed:", err);
-    return [];
-  }
+  const docs = await listCollection("notices");
+  const list = docs.map<Notice>((d) => ({
+    id: d.id,
+    title: asString(d.data.title),
+    body: asString(d.data.body),
+    startAt: asString(d.data.startAt),
+    endAt: asString(d.data.endAt),
+    important: Boolean(d.data.important),
+    updatedAt: Number(d.data.updatedAt ?? 0),
+  }));
+  list.sort((a, b) => b.updatedAt - a.updatedAt);
+  return list;
 }
 
 export function bustLiveCache() {

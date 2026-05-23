@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminGuard";
-import { getAdminDb } from "@/lib/firebaseAdmin";
+import { setDocMerge } from "@/lib/firestoreRest";
 import { bustLiveCache } from "@/lib/dataLive";
 
 const ALLOWED = new Set(["name", "nameEn", "desc", "category", "tag"]);
@@ -26,10 +26,8 @@ export async function POST(req: Request) {
   }
   fields.updatedAt = Date.now();
 
-  const db = getAdminDb();
-  if (!db) return NextResponse.json({ ok: false, error: "no_db" }, { status: 500 });
-
-  await db.collection("menus").doc(id).set(fields, { merge: true });
+  const ok = await setDocMerge("menus", id, fields);
+  if (!ok) return NextResponse.json({ ok: false, error: "write_failed" }, { status: 500 });
   bustLiveCache();
   return NextResponse.json({ ok: true });
 }
