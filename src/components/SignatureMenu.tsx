@@ -3,9 +3,11 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { fadeInUp, stagger } from "@/lib/animations";
-import { menus, brand } from "@/lib/data";
+import { menus as defaultMenus, brand, type Menu } from "@/lib/data";
 
-export default function SignatureMenu() {
+type Props = { menus?: Menu[] };
+
+export default function SignatureMenu({ menus = defaultMenus }: Props) {
   return (
     <section id="menu" className="bg-cream-100 py-24 lg:py-32">
       <div className="mx-auto max-w-[1280px] px-6 lg:px-8">

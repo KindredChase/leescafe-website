@@ -1,3 +1,29 @@
+export type Menu = {
+  id: number;
+  name: string;
+  nameEn: string;
+  desc: string;
+  category: string;
+  tag: string;
+  image: string;
+};
+
+export type Location = {
+  id: string;
+  name: string;
+  badge: string;
+  color: "burgundy" | "forest";
+  desc: string;
+  address: string;
+  addressShort: string;
+  hours: string;
+  hoursNote: string;
+  parking: string;
+  phone: string;
+  naverUrl: string;
+  features: string[];
+};
+
 export const brand = {
   name: "Lees Cafe",
   nameKo: "리스카페",
@@ -11,7 +37,7 @@ export const brand = {
     '"미국 감성 제대로 나는 분위기. 보이는 것보다 양이 엄청나게 많아요 — 또 갈 의향이 있어요."',
 };
 
-export const menus = [
+export const menus: Menu[] = [
   {
     id: 1,
     name: "홈메이드 클램 차우더",
@@ -68,7 +94,7 @@ export const menus = [
   },
 ];
 
-export const locations = [
+export const locations: Location[] = [
   {
     id: "pangyo",
     name: "판교점",

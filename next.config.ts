@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'plus.unsplash.com' },
     ],
   },
+  serverExternalPackages: ['firebase-admin', '@google-cloud/firestore'],
 };
 
 export default nextConfig;

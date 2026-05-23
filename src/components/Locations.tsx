@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { fadeInUp, stagger } from "@/lib/animations";
-import { locations, visitGuide } from "@/lib/data";
+import { locations as defaultLocations, visitGuide, type Location } from "@/lib/data";
 import { MapPin, Clock, Car, Users, Utensils, Building } from "lucide-react";
 
 const guideIcons: Record<string, React.ElementType> = {
@@ -17,7 +17,9 @@ const badgeStyle: Record<string, string> = {
   "New": "bg-honey text-espresso",
 };
 
-export default function Locations() {
+type Props = { locations?: Location[] };
+
+export default function Locations({ locations = defaultLocations }: Props) {
   return (
     <section id="locations" className="bg-cream-50 py-24 lg:py-32">
       <div className="mx-auto max-w-[1280px] px-6 lg:px-8">

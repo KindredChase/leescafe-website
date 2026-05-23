@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// 공개 데이터 — 모두 읽기 가능, 쓰기는 Admin SDK 경유만 (클라이언트 쓰기 차단)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /locations/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /menus/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /notices/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
