@@ -17,6 +17,14 @@ export default async function LoginPage() {
         </h1>
         <p className="text-[14px] text-fg-muted mb-7">비밀번호를 입력해 주세요.</p>
         <LoginForm />
+        <p className="mt-6 text-center">
+          <a
+            href="/"
+            className="text-[13px] text-fg-muted underline-offset-4 hover:underline hover:text-forest-700"
+          >
+            ← 사이트로 돌아가기
+          </a>
+        </p>
       </div>
     </main>
   );

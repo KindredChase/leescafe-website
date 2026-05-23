@@ -18,7 +18,7 @@ export default function AdminClient({ locations, menus, notices }: Props) {
   return (
     <main className="min-h-screen bg-cream-100 px-4 py-10 lg:px-8">
       <div className="mx-auto max-w-[960px]">
-        <header className="mb-8 flex items-center justify-between">
+        <header className="mb-8 flex items-start justify-between gap-4">
           <div>
             <h1
               className="text-forest-800"
@@ -34,7 +34,15 @@ export default function AdminClient({ locations, menus, notices }: Props) {
               영업시간, 메뉴 설명, 공지 팝업을 관리합니다.
             </p>
           </div>
-          <LogoutButton />
+          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-4 shrink-0">
+            <a
+              href="/"
+              className="text-[13px] text-forest-700 underline-offset-4 hover:underline whitespace-nowrap"
+            >
+              ← 사이트 보기
+            </a>
+            <LogoutButton />
+          </div>
         </header>
 
         <nav className="mb-6 flex gap-2 rounded-[14px] bg-cream-50 p-1.5">
@@ -72,9 +80,9 @@ function LogoutButton() {
     <button
       onClick={async () => {
         await fetch("/api/admin/logout", { method: "POST" });
-        window.location.href = "/admin/login";
+        window.location.href = "/";
       }}
-      className="text-[13px] text-fg-muted underline-offset-4 hover:underline"
+      className="text-[13px] text-fg-muted underline-offset-4 hover:underline whitespace-nowrap"
     >
       로그아웃
     </button>
