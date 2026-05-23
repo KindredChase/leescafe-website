@@ -132,7 +132,16 @@ export default function Footer() {
           <span style={{ letterSpacing: "0.04em" }}>
             © {new Date().getFullYear()} {brand.name}
           </span>
-          <span style={{ letterSpacing: "0.04em" }}>판교 · 정자 · 여의도</span>
+          <span className="flex items-center gap-3" style={{ letterSpacing: "0.04em" }}>
+            <span>판교 · 정자 · 여의도</span>
+            <span aria-hidden className="opacity-40">·</span>
+            <a
+              href="/admin/login"
+              className="opacity-60 transition-opacity hover:opacity-100"
+            >
+              관리자
+            </a>
+          </span>
         </div>
       </div>
     </footer>
