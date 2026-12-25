@@ -50,3 +50,5 @@ Firestore의 모음 네 개다. 읽고 쓰는 일은 서버만 한다.
 ```bash
 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 ADMIN_PASSWORD=<시험용> ADMIN_COOKIE_SECRET=<시험용 16자 이상> npm run dev
 ```
+
+저장한 값이 손님 화면에 나오는지는 운영과 같은 모양으로 띄워 본다. 위 세 값을 `.dev.vars`에 적고(git이 무시한다) `npm run build && npx opennextjs-cloudflare preview`를 돌린다. `npm run dev`와 `next start`는 쪽을 새로 만드는 방법이 운영과 달라서, 여기서 되던 저장이 운영에서 안 될 수 있다.

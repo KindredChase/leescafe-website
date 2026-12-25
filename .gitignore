@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare 빌드 결과와 로컬 시험용 값
+/.open-next/
+/.wrangler/
+.dev.vars*

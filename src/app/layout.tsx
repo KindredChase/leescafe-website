@@ -7,6 +7,8 @@ export const metadata: Metadata = {
   applicationName: "리스카페",
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false },
+  /* 네이버 서치어드바이저 소유 확인. 지우면 확인이 풀린다. */
+  verification: { other: { "naver-site-verification": "be2d6371f15739fbfb9288246b023d804e733913" } },
   icons: {
     icon: [
       { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },

@@ -12,20 +12,29 @@
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build
+npm run build    # Cloudflare에 올릴 모양으로 빌드한다(.open-next). next build는 그 안에서 돈다
 npm run lint
 ```
 
-Next.js 16(App Router) · React 19 · TypeScript. 그 밖의 의존성은 없다. 스타일은 `src/app/(site)/site.css` 한 장이다.
+Next.js 16(App Router) · React 19 · TypeScript. 화면에 쓰는 그 밖의 의존성은 없다. OpenNext와 wrangler는 Cloudflare에 올리는 도구다. 스타일은 `src/app/(site)/site.css` 한 장이다.
 
 ## 배포
 
-**`master`에 푸시하면 곧바로 운영에 올라간다.** Cloudflare Workers가 저장소를 받아 OpenNext로 빌드한다(Worker 이름 `leescafe-website`). 되돌릴 때는 Cloudflare 대시보드의 Deployments에서 앞 버전을 고른다.
+**`master`에 푸시하면 곧바로 운영에 올라간다.** Cloudflare Workers가 저장소를 받아 `npm run build`와 `npx wrangler deploy`를 돌린다(Worker 이름 `leescafe-website`).
+
+| 파일 | 정하는 것 |
+|---|---|
+| `open-next.config.ts` | 만들어 둔 쪽을 언제 새로 만드나. 관리자 화면에서 저장하면 바로, 그 밖에는 5분마다 |
+| `wrangler.jsonc` | Worker 이름과, 위 일을 맡는 저장소(R2) · Durable Object 연결 |
+
+**두 파일을 지우지 않는다.** 없으면 Cloudflare가 기본 설정을 만들어 쓰는데, 거기에는 쪽을 새로 만드는 장치가 없다. 배포는 되지만 관리자 화면에서 저장한 값이 손님 화면에 나오지 않는다(2026-12-25에 겪었다).
+
+되돌릴 때는 Cloudflare 대시보드의 Deployments에서 앞 버전을 고른다. 2026-12-25 저녁에 Durable Object를 더하기 전 버전으로는 대시보드에서 돌아갈 수 없다. 그때는 `src`만 옛 커밋으로 되돌려 푸시한다.
 
 올리기 전에 빌드한 사이트를 켜 두고 두 점검을 돌린다.
 
 ```bash
-npm run build && npx next start -p 3412
+npm run build && npx opennextjs-cloudflare preview --port 3412
 npm run check -- http://localhost:3412                  # 제목, 설명, 구조화 데이터, 링크, 그림, 404, 보안 헤더
 node scripts/check-browser.mjs http://localhost:3412    # 화면 오류, 못 받은 파일, 옆 넘침, 쪽 넘기기
 ```
