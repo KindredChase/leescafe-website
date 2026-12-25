@@ -1,96 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
-import { DM_Serif_Display, Noto_Serif_KR } from "next/font/google";
-import InstallGuide from "@/components/InstallGuide";
-import "./globals.css";
-
-/* Pretendard — body & UI. Korean-supporting variable font, from the
-   Lee's Cafe design handoff. */
-const pretendard = localFont({
-  src: "../fonts/PretendardVariable.woff2",
-  variable: "--font-pretendard",
-  weight: "45 920",
-  display: "swap",
-});
-
-/* DM Serif Display — Latin display serif (wordmark, English accents). */
-const dmSerif = DM_Serif_Display({
-  variable: "--font-dm-serif",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-/* Noto Serif KR — Korean display serif companion to DM Serif Display. */
-const notoSerifKr = Noto_Serif_KR({
-  variable: "--font-noto-serif-kr",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
+import { fontVars } from "@/lib/fonts";
+import { SITE } from "@/lib/shop";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://leescafe.kr"),
-  title: "Lees Cafe | 캐주얼 아메리칸 다이너",
-  description:
-    "2020년 판교에서 시작한 캐주얼 아메리칸 다이너 리스카페. 판교 · 정자 · 여의도에서 만나는 넉넉하고 따뜻한 미 서부식 브런치 & 디너.",
-  keywords: [
-    "리스카페",
-    "판교맛집",
-    "정자맛집",
-    "여의도맛집",
-    "브런치",
-    "미국식식당",
-    "아메리칸다이너",
-    "이탈리안아메리칸",
-  ],
-  openGraph: {
-    title: "Lees Cafe | 캐주얼 아메리칸 다이너",
-    description:
-      "판교 · 정자 · 여의도에서 만나는 넉넉하고 따뜻한 미 서부식 브런치 & 디너.",
-    url: "https://leescafe.kr",
-    siteName: "Lees Cafe",
-    locale: "ko_KR",
-    type: "website",
-  },
+  metadataBase: new URL(SITE),
+  applicationName: "리스카페",
   manifest: "/manifest.webmanifest",
+  formatDetection: { telephone: false },
   icons: {
     icon: [
       { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
       { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [
-      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  appleWebApp: {
-    capable: true,
-    title: "Lees Cafe",
-    statusBarStyle: "black-translucent",
-  },
+  appleWebApp: { capable: true, title: "Lees Cafe", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#074701",
-};
+export const viewport: Viewport = { themeColor: "#0d4334" };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+/* 그리기 전에 정하는 두 가지.
+   낮 · 밤: 한국 시간으로 오후 5시가 지나면 저녁 화면부터 보인다.
+   미뤄 놓기(site.css · Motion): 자리가 적힌 주소, 새로고침, 뒤로 가기로 들어오면 미루지 않는다. 다 놓기 전에 쪽 안의
+   바로 가기를 누르면 그 순간 나머지를 놓는다. 그래야 가려던 자리에 정확히 선다. 사파리에는 보던 자리를 붙들어 주는
+   기능(overflow-anchor)이 없어서 처음 내리는 순간 놓는다. */
+const beforePaint = `(function(){var h=new Date(Date.now()+324e5).getUTCHours();var d=document.documentElement;d.classList.add("js");d.dataset.time=h>=17||h<5?"night":"day";var n=performance.getEntriesByType("navigation")[0];function lay(){d.dataset.laid=""}if(location.hash||!n||n.type!=="navigate")lay();addEventListener("click",function(e){if(e.target.closest&&e.target.closest('a[href^="#"]'))lay()},true);if(!CSS.supports("overflow-anchor","auto"))addEventListener("scroll",lay,{once:true})})()`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="ko"
-      className={`${pretendard.variable} ${dmSerif.variable} ${notoSerifKr.variable}`}
-    >
-      <body className="min-h-screen antialiased">
-        {children}
-        <InstallGuide />
-      </body>
+    <html lang="ko" className={fontVars} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

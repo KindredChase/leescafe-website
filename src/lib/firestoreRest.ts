@@ -2,6 +2,8 @@ import "server-only";
 
 const SCOPE = "https://www.googleapis.com/auth/datastore";
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
+/** 시험할 때만 넣는다. 있으면 운영 데이터 대신 그 주소에 읽고 쓴다(Firebase 에뮬레이터와 같은 약속). */
+const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST;
 
 type ServiceAccount = {
   client_email: string;
@@ -70,6 +72,7 @@ async function getKey(sa: ServiceAccount): Promise<CryptoKey> {
 }
 
 async function getAccessToken(): Promise<string | null> {
+  if (EMULATOR) return "owner";
   if (tokenCache && tokenCache.expiresAt > Date.now() + 60_000) return tokenCache.token;
   const sa = parseSA();
   if (!sa) return null;
@@ -130,6 +133,7 @@ function projectId(): string | null {
 }
 
 function baseUrl(): string | null {
+  if (EMULATOR) return `http://${EMULATOR}/v1/projects/demo/databases/(default)/documents`;
   const pid = projectId();
   return pid
     ? `https://firestore.googleapis.com/v1/projects/${pid}/databases/(default)/documents`

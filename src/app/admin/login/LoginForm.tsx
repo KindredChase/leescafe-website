@@ -4,51 +4,42 @@ import { useState } from "react";
 
 export default function LoginForm() {
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState("");
 
-  async function onSubmit(e: React.FormEvent) {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setError(null);
+    setBusy(true);
+    setSaid("");
     try {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      if (!res.ok) {
-        setError("비밀번호가 올바르지 않습니다.");
+      if (res.ok) {
+        location.href = "/admin";
         return;
       }
-      window.location.href = "/admin";
+      setSaid("비밀번호가 맞지 않아요.");
     } catch {
-      setError("로그인 중 오류가 발생했습니다.");
-    } finally {
-      setLoading(false);
+      setSaid("인터넷 연결을 확인하고 다시 눌러 주세요.");
     }
-  }
+    setBusy(false);
+  };
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <input
-        type="password"
-        autoFocus
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="비밀번호"
-        className="rounded-[10px] border border-[var(--border)] bg-cream-50 px-4 py-3 text-[15px] outline-none focus:border-forest-600"
-        autoComplete="current-password"
-      />
-      {error && <p className="text-[13px] text-red-600">{error}</p>}
-      <button
-        type="submit"
-        disabled={loading || !password}
-        className="btn btn--primary"
-        style={{ width: "100%" }}
-      >
-        {loading ? "확인 중…" : "로그인"}
+    <form onSubmit={onSubmit}>
+      <label className="ad-field">
+        <span>비밀번호</span>
+        <input type="password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+      </label>
+      <button type="submit" className="ad-save" disabled={busy || !password}>
+        들어가기
       </button>
+      <p className="ad-said is-bad" role="alert">
+        {said}
+      </p>
     </form>
   );
 }

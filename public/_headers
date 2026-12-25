@@ -1,0 +1,10 @@
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable
+/dish/*
+  Cache-Control: public,max-age=2592000
+/photo/*
+  Cache-Control: public,max-age=2592000
+/og/*
+  Cache-Control: public,max-age=604800
+/icons/*
+  Cache-Control: public,max-age=2592000

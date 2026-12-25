@@ -1,545 +1,447 @@
 "use client";
 
 import { useState } from "react";
-import type { Location, Menu } from "@/lib/data";
-import type { Notice } from "@/lib/dataLive";
+import type { Notice, Shop } from "@/lib/dataLive";
+import { groupInfo, won, type Dish, type DishGroup } from "@/lib/dishes";
+import { DAY_NAMES, kstNow, sayTime, type Branch, type BranchId, type SpecialDay } from "@/lib/shop";
 
-type Props = {
-  locations: Location[];
-  menus: Menu[];
-  notices: Notice[];
-};
+type Tab = "days" | "dishes" | "branches" | "notices";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "days", label: "하루만 다른 영업" },
+  { id: "dishes", label: "메뉴" },
+  { id: "branches", label: "지점 안내" },
+  { id: "notices", label: "공지" },
+];
 
-type Tab = "locations" | "menus" | "notices";
-
-export default function AdminClient({ locations, menus, notices }: Props) {
-  const [tab, setTab] = useState<Tab>("locations");
-
+export default function AdminClient({ branches, dishes, days, notices }: Shop) {
+  const [tab, setTab] = useState<Tab>("days");
   return (
-    <main className="min-h-screen bg-cream-100 px-4 py-10 lg:px-8">
-      <div className="mx-auto max-w-[960px]">
-        <header className="mb-8 flex items-start justify-between gap-4">
-          <div>
-            <h1
-              className="text-forest-800"
-              style={{
-                fontFamily: "var(--font-display)",
-                fontSize: "30px",
-                letterSpacing: "-0.02em",
-              }}
-            >
-              리스카페 관리자
-            </h1>
-            <p className="mt-1 text-[14px] text-fg-muted">
-              영업시간, 메뉴 설명, 공지 팝업을 관리합니다.
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-4 shrink-0">
-            <a
-              href="/"
-              className="text-[13px] text-forest-700 underline-offset-4 hover:underline whitespace-nowrap"
-            >
-              ← 사이트 보기
-            </a>
-            <LogoutButton />
-          </div>
-        </header>
-
-        <nav className="mb-6 flex gap-2 rounded-[14px] bg-cream-50 p-1.5">
-          {(
-            [
-              { id: "locations", label: "지점" },
-              { id: "menus", label: "메뉴" },
-              { id: "notices", label: "공지 팝업" },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex-1 rounded-[10px] py-2.5 text-[14px] font-semibold transition-colors ${
-                tab === t.id
-                  ? "bg-forest-800 text-cream-50"
-                  : "text-fg-muted hover:bg-cream-100"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
-
-        {tab === "locations" && <LocationsEditor initial={locations} />}
-        {tab === "menus" && <MenusEditor initial={menus} />}
-        {tab === "notices" && <NoticesEditor initial={notices} />}
+    <>
+      <header className="ad-head">
+        <h1>
+          <span lang="en">Lees</span> 관리자
+        </h1>
+        <p>
+          {/* 새 창에서 방금 고친 화면을 바로 확인한다 */}
+          <a href="/" target="_blank" rel="noopener">
+            홈페이지 보기
+          </a>
+          <button
+            type="button"
+            onClick={async () => {
+              await fetch("/api/admin/logout", { method: "POST" });
+              location.href = "/";
+            }}
+          >
+            로그아웃
+          </button>
+        </p>
+      </header>
+      <nav className="ad-tabs" role="tablist" aria-label="고칠 것">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+      <div role="tabpanel">
+        {tab === "days" && <Days branches={branches} initial={days} />}
+        {tab === "dishes" && <Dishes branches={branches} dishes={dishes} />}
+        {tab === "branches" && branches.map((b) => <BranchForm key={b.id} branch={b} />)}
+        {tab === "notices" && <Notices initial={notices} />}
       </div>
-    </main>
+    </>
   );
 }
 
-function LogoutButton() {
-  return (
-    <button
-      onClick={async () => {
-        await fetch("/api/admin/logout", { method: "POST" });
-        window.location.href = "/";
-      }}
-      className="text-[13px] text-fg-muted underline-offset-4 hover:underline whitespace-nowrap"
-    >
-      로그아웃
-    </button>
-  );
+/* ── 공통 ─────────────────────────────────────────────────── */
+
+type State = { busy: boolean; said: string; bad?: boolean };
+
+/** 저장 단추 하나가 하는 일: 보내고, 됐는지 말로 알려 준다. */
+function useSend() {
+  const [state, setState] = useState<State>({ busy: false, said: "" });
+  const send = async (url: string, init: RequestInit): Promise<{ ok: boolean; id?: string }> => {
+    setState({ busy: true, said: "저장하는 중이에요" });
+    try {
+      const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...init });
+      if (res.status === 401) {
+        setState({ busy: false, said: "로그인이 풀렸어요. 새로고침해서 다시 로그인해 주세요.", bad: true });
+        return { ok: false };
+      }
+      const data = (await res.json()) as { ok: boolean; id?: string; error?: string };
+      setState(data.ok ? { busy: false, said: "저장했어요. 홈페이지에 바로 보여요." } : { busy: false, said: `${data.error}.`, bad: true });
+      return data;
+    } catch {
+      setState({ busy: false, said: "인터넷 연결을 확인하고 다시 눌러 주세요.", bad: true });
+      return { ok: false };
+    }
+  };
+  return { ...state, send, clear: () => setState({ busy: false, said: "" }) };
 }
 
-function Card({ children }: { children: React.ReactNode }) {
+const Said = ({ said, bad }: Pick<State, "said" | "bad">) => (
+  <span className={bad ? "ad-said is-bad" : "ad-said"} role="status">
+    {said}
+  </span>
+);
+
+const Field = ({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) => (
+  <label className="ad-field">
+    <span>{label}</span>
+    {children}
+    {hint && <small>{hint}</small>}
+  </label>
+);
+
+const TimeField = ({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) => (
+  <Field label={label}>
+    <input type="time" value={value} onChange={(e) => onChange(e.target.value)} />
+  </Field>
+);
+
+const today = () => kstNow().ymd;
+const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
+
+/* ── 하루만 다른 영업 ─────────────────────────────────────── */
+
+function Days({ branches, initial }: { branches: Branch[]; initial: SpecialDay[] }) {
+  const [list, setList] = useState(initial);
+  const [branch, setBranch] = useState<BranchId>("yeouido");
+  const [date, setDate] = useState(today());
+  const [kind, setKind] = useState<"early" | "closed">("early");
+  const [close, setClose] = useState("17:00");
+  const [lastOrder, setLastOrder] = useState("16:30");
+  const [note, setNote] = useState("");
+  const s = useSend();
+  const name = (id: string) => branches.find((b) => b.id === id)?.name ?? id;
+
+  const add = async () => {
+    const day = { branch, date, closed: kind === "closed", close: kind === "closed" ? "" : close, lastOrder: kind === "closed" ? "" : lastOrder, note };
+    const { ok, id } = await s.send("/api/admin/days", post(day));
+    if (ok && id) {
+      setList((l) => [...l.filter((d) => d.id !== id), { ...day, id }]);
+      setNote("");
+    }
+  };
+  const remove = async (id: string) => {
+    const { ok } = await s.send(`/api/admin/days?id=${id}`, { method: "DELETE" });
+    if (ok) setList((l) => l.filter((d) => d.id !== id));
+  };
+  const coming = list.filter((d) => d.date >= today()).sort((a, b) => (a.date + a.branch).localeCompare(b.date + b.branch));
+
   return (
-    <section className="rounded-[18px] bg-cream-50 p-6 mb-5 shadow-[var(--shadow-sm)]">
-      {children}
+    <section className="ad-card">
+      <h2>대관이나 사정으로 하루만 다르게 여는 날</h2>
+      <p className="ad-help">그날 홈페이지의 ‘지금 열었나요?’와 영업시간이 저절로 바뀌고, 다음 날 원래대로 돌아와요.</p>
+      <div className="ad-grid">
+        <Field label="지점">
+          <select value={branch} onChange={(e) => setBranch(e.target.value as BranchId)}>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="날짜">
+          <input type="date" value={date} min={today()} onChange={(e) => setDate(e.target.value)} />
+        </Field>
+        <Field label="어떻게 달라지나요?">
+          <select value={kind} onChange={(e) => setKind(e.target.value as "early" | "closed")}>
+            <option value="early">닫는 시각이 달라요</option>
+            <option value="closed">하루 쉬어요</option>
+          </select>
+        </Field>
+        {kind === "early" && (
+          <>
+            <Field label="그날 닫는 시각">
+              <input type="time" value={close} onChange={(e) => setClose(e.target.value)} />
+            </Field>
+            <Field label="그날 마지막 주문">
+              <input type="time" value={lastOrder} onChange={(e) => setLastOrder(e.target.value)} />
+            </Field>
+          </>
+        )}
+      </div>
+      <Field label="손님에게 보일 말 (없어도 돼요)" hint="예: 저녁에는 대관이 있어 일찍 닫아요">
+        <input value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} />
+      </Field>
+      <p className="ad-bar">
+        <Said {...s} />
+        <button type="button" className="ad-save" disabled={s.busy} onClick={add}>
+          이날 저장하기
+        </button>
+      </p>
+      <h3>앞으로 다르게 여는 날</h3>
+      {coming.length === 0 ? (
+        <p className="ad-help">아직 없어요.</p>
+      ) : (
+        <ul className="ad-days">
+          {coming.map((d) => (
+            <li key={d.id}>
+              <span>
+                <b>
+                  {name(d.branch)} {d.date.replaceAll("-", ". ")}
+                </b>{" "}
+                {d.closed ? "쉬어요" : `${sayTime(d.close)}에 닫아요`}
+                {d.lastOrder && `, 마지막 주문 ${sayTime(d.lastOrder)}`}
+                {d.note && ` · ${d.note}`}
+              </span>
+              <button type="button" className="ad-del" disabled={s.busy} onClick={() => remove(d.id)}>
+                지우기
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
 
-function Field({
-  label,
-  children,
-  hint,
-}: {
-  label: string;
-  children: React.ReactNode;
-  hint?: string;
-}) {
-  return (
-    <label className="block mb-4">
-      <span className="block text-[13px] font-semibold text-forest-800 mb-1.5">{label}</span>
-      {children}
-      {hint && <span className="block mt-1 text-[12px] text-fg-subtle">{hint}</span>}
-    </label>
-  );
-}
+/* ── 메뉴 ─────────────────────────────────────────────────── */
 
-const inputCls =
-  "w-full rounded-[10px] border border-[var(--border)] bg-cream-50 px-3.5 py-2.5 text-[14px] outline-none focus:border-forest-600";
-const textareaCls = `${inputCls} resize-vertical min-h-[80px]`;
-
-function SaveBar({
-  saving,
-  dirty,
-  message,
-  onSave,
-}: {
-  saving: boolean;
-  dirty: boolean;
-  message: string | null;
-  onSave: () => void;
-}) {
+function Dishes({ branches, dishes }: { branches: Branch[]; dishes: Dish[] }) {
   return (
-    <div className="mt-2 flex items-center justify-between">
-      <span className="text-[13px] text-fg-muted">{message ?? ""}</span>
-      <button
-        type="button"
-        disabled={saving || !dirty}
-        onClick={onSave}
-        className="btn btn--primary btn--sm"
-        style={{ minWidth: 120 }}
-      >
-        {saving ? "저장 중…" : "저장"}
-      </button>
-    </div>
-  );
-}
-
-function LocationsEditor({ initial }: { initial: Location[] }) {
-  return (
-    <div>
-      {initial.map((loc) => (
-        <LocationRow key={loc.id} loc={loc} />
+    <>
+      <p className="ad-help">줄을 누르면 펼쳐져요. 가격은 숫자만 적으면 돼요.</p>
+      {(Object.keys(groupInfo) as DishGroup[]).map((g) => (
+        <section key={g} className="ad-card">
+          <h2>{groupInfo[g].ko}</h2>
+          {dishes
+            .filter((d) => d.group === g)
+            .map((d) => (
+              <DishRow key={d.id} dish={d} branches={branches} />
+            ))}
+        </section>
       ))}
-    </div>
+    </>
   );
 }
 
-function LocationRow({ loc }: { loc: Location }) {
-  const [draft, setDraft] = useState(loc);
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(loc);
-
-  function set<K extends keyof Location>(k: K, v: Location[K]) {
-    setDraft((d) => ({ ...d, [k]: v }));
-    setMsg(null);
-  }
-
-  async function save() {
-    setSaving(true);
-    setMsg(null);
-    try {
-      const res = await fetch("/api/admin/locations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: draft.id,
-          name: draft.name,
-          badge: draft.badge,
-          desc: draft.desc,
-          address: draft.address,
-          addressShort: draft.addressShort,
-          hours: draft.hours,
-          hoursNote: draft.hoursNote,
-          parking: draft.parking,
-          phone: draft.phone,
-          naverUrl: draft.naverUrl,
-          features: draft.features,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error ?? "save_failed");
-      setMsg("저장되었습니다.");
-    } catch (e) {
-      setMsg("저장 실패: " + (e instanceof Error ? e.message : String(e)));
-    } finally {
-      setSaving(false);
-    }
-  }
-
+function DishRow({ dish, branches }: { dish: Dish; branches: Branch[] }) {
+  const [saved, setSaved] = useState(dish);
+  const [d, setD] = useState(dish);
+  const s = useSend();
+  const set = (patch: Partial<Dish>) => {
+    setD((x) => ({ ...x, ...patch }));
+    s.clear();
+  };
+  const dirty = JSON.stringify(d) !== JSON.stringify(saved);
+  const save = async () => {
+    const { ok } = await s.send("/api/admin/dishes", post(d));
+    if (ok) setSaved(d);
+  };
   return (
-    <Card>
-      <h2
-        className="text-forest-800 mb-5"
-        style={{ fontFamily: "var(--font-display)", fontSize: "22px" }}
-      >
-        {loc.name} <span className="text-[12px] text-fg-subtle">({loc.id})</span>
-      </h2>
-
-      <Field label="지점명">
-        <input className={inputCls} value={draft.name} onChange={(e) => set("name", e.target.value)} />
-      </Field>
-      <Field label="뱃지" hint="예: 본점, New (없으면 빈칸)">
-        <input className={inputCls} value={draft.badge} onChange={(e) => set("badge", e.target.value)} />
-      </Field>
-      <Field label="한 줄 설명">
-        <input className={inputCls} value={draft.desc} onChange={(e) => set("desc", e.target.value)} />
-      </Field>
-      <Field label="주소">
-        <input className={inputCls} value={draft.address} onChange={(e) => set("address", e.target.value)} />
-      </Field>
-      <Field label="짧은 주소">
-        <input className={inputCls} value={draft.addressShort} onChange={(e) => set("addressShort", e.target.value)} />
-      </Field>
-      <Field label="영업시간" hint="예: 매일 10:00 – 20:00">
-        <input className={inputCls} value={draft.hours} onChange={(e) => set("hours", e.target.value)} />
-      </Field>
-      <Field label="영업시간 비고" hint="라스트오더 / 브레이크타임 등">
-        <textarea className={textareaCls} value={draft.hoursNote} onChange={(e) => set("hoursNote", e.target.value)} />
-      </Field>
-      <Field label="주차 안내">
-        <input className={inputCls} value={draft.parking} onChange={(e) => set("parking", e.target.value)} />
-      </Field>
-      <Field label="전화번호">
-        <input className={inputCls} value={draft.phone} onChange={(e) => set("phone", e.target.value)} />
-      </Field>
-      <Field label="네이버 지도 URL">
-        <input className={inputCls} value={draft.naverUrl} onChange={(e) => set("naverUrl", e.target.value)} />
-      </Field>
-      <Field label="특징 (쉼표로 구분)" hint="예: 연중무휴, 테라스 좌석">
-        <input
-          className={inputCls}
-          value={draft.features.join(", ")}
-          onChange={(e) =>
-            set(
-              "features",
-              e.target.value
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean)
-            )
-          }
-        />
-      </Field>
-
-      <SaveBar saving={saving} dirty={dirty} message={msg} onSave={save} />
-    </Card>
-  );
-}
-
-function MenusEditor({ initial }: { initial: Menu[] }) {
-  return (
-    <div>
-      {initial.map((m) => (
-        <MenuRow key={m.id} menu={m} />
-      ))}
-    </div>
-  );
-}
-
-function MenuRow({ menu }: { menu: Menu }) {
-  const [draft, setDraft] = useState(menu);
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(menu);
-
-  function set<K extends keyof Menu>(k: K, v: Menu[K]) {
-    setDraft((d) => ({ ...d, [k]: v }));
-    setMsg(null);
-  }
-
-  async function save() {
-    setSaving(true);
-    setMsg(null);
-    try {
-      const res = await fetch("/api/admin/menus", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: draft.id,
-          name: draft.name,
-          nameEn: draft.nameEn,
-          desc: draft.desc,
-          category: draft.category,
-          tag: draft.tag,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error ?? "save_failed");
-      setMsg("저장되었습니다.");
-    } catch (e) {
-      setMsg("저장 실패: " + (e instanceof Error ? e.message : String(e)));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Card>
-      <h2
-        className="text-forest-800 mb-5"
-        style={{ fontFamily: "var(--font-display)", fontSize: "20px" }}
-      >
-        {menu.name}
-      </h2>
-
-      <Field label="한글 이름">
-        <input className={inputCls} value={draft.name} onChange={(e) => set("name", e.target.value)} />
-      </Field>
-      <Field label="영문 이름">
-        <input className={inputCls} value={draft.nameEn} onChange={(e) => set("nameEn", e.target.value)} />
-      </Field>
+    <details className="ad-dish">
+      <summary>
+        <b>
+          {d.no && `${d.no}. `}
+          {d.ko}
+        </b>
+        <span>{won(d.price)}원</span>
+        {d.soldOut && <em>품절</em>}
+        {d.hidden && <em>숨김</em>}
+        {dirty && <em className="is-dirty">저장 전</em>}
+      </summary>
+      <div className="ad-grid">
+        <Field label="이름">
+          <input value={d.ko} onChange={(e) => set({ ko: e.target.value })} />
+        </Field>
+        <Field label="영문 이름">
+          <input value={d.en} onChange={(e) => set({ en: e.target.value })} />
+        </Field>
+        <Field label="가격(원)">
+          <input inputMode="numeric" value={d.price || ""} onChange={(e) => set({ price: Number(e.target.value.replace(/\D/g, "")) })} />
+        </Field>
+      </div>
       <Field label="설명">
-        <textarea className={textareaCls} value={draft.desc} onChange={(e) => set("desc", e.target.value)} />
+        <textarea value={d.desc} onChange={(e) => set({ desc: e.target.value })} />
       </Field>
-      <Field label="카테고리" hint="예: 메인, 브런치">
-        <input className={inputCls} value={draft.category} onChange={(e) => set("category", e.target.value)} />
+      <Field label="화살표(→) 뒤에 붙는 말 (없어도 돼요)">
+        <input value={d.tip ?? ""} onChange={(e) => set({ tip: e.target.value })} />
       </Field>
-      <Field label="태그" hint="예: Best, Signature, Popular (없으면 빈칸)">
-        <input className={inputCls} value={draft.tag} onChange={(e) => set("tag", e.target.value)} />
-      </Field>
-
-      <SaveBar saving={saving} dirty={dirty} message={msg} onSave={save} />
-    </Card>
+      <fieldset className="ad-checks">
+        <legend>파는 지점</legend>
+        {branches.map((b) => (
+          <label key={b.id}>
+            <input type="checkbox" checked={d.at.includes(b.id)} onChange={(e) => set({ at: e.target.checked ? [...d.at, b.id] : d.at.filter((x) => x !== b.id) })} />
+            {b.short}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="ad-checks">
+        <legend>상태</legend>
+        <label>
+          <input type="checkbox" checked={Boolean(d.soldOut)} onChange={(e) => set({ soldOut: e.target.checked })} />
+          오늘은 다 떨어졌어요 (내일은 저절로 풀려요)
+        </label>
+        <label>
+          <input type="checkbox" checked={Boolean(d.hidden)} onChange={(e) => set({ hidden: e.target.checked })} />
+          메뉴판에서 숨기기
+        </label>
+      </fieldset>
+      <p className="ad-bar">
+        <Said {...s} />
+        <button type="button" className="ad-save" disabled={s.busy || !dirty} onClick={save}>
+          저장하기
+        </button>
+      </p>
+    </details>
   );
 }
 
-function NoticesEditor({ initial }: { initial: Notice[] }) {
-  const [list, setList] = useState<Notice[]>(initial);
-  const [showNew, setShowNew] = useState(false);
+/* ── 지점 안내 ────────────────────────────────────────────── */
 
-  function upsertLocal(n: Notice) {
-    setList((prev) => {
-      const idx = prev.findIndex((x) => x.id === n.id);
-      if (idx >= 0) {
-        const next = prev.slice();
-        next[idx] = n;
-        return next;
-      }
-      return [n, ...prev];
-    });
-  }
-
-  function removeLocal(id: string) {
-    setList((prev) => prev.filter((n) => n.id !== id));
-  }
-
+function BranchForm({ branch }: { branch: Branch }) {
+  const [saved, setSaved] = useState(branch);
+  const [b, setB] = useState(branch);
+  const s = useSend();
+  const set = (patch: Partial<Branch>) => {
+    setB((x) => ({ ...x, ...patch }));
+    s.clear();
+  };
+  const hours = (patch: Partial<Branch["hours"]>) => set({ hours: { ...b.hours, ...patch } });
+  const { rest, closedDays } = b.hours;
+  const dirty = JSON.stringify(b) !== JSON.stringify(saved);
+  const save = async () => {
+    const { ok } = await s.send("/api/admin/branches", post(b));
+    if (ok) setSaved(b);
+  };
   return (
-    <div>
-      <div className="mb-5 flex items-center justify-between">
-        <p className="text-[13px] text-fg-muted">
-          기간 내에 있는 공지는 방문자에게 팝업으로 한 번 보입니다.
-        </p>
-        {!showNew && (
-          <button onClick={() => setShowNew(true)} className="btn btn--ghost btn--sm">
-            + 새 공지
+    <section className="ad-card">
+      <h2>{b.name}</h2>
+      <div className="ad-grid">
+        <TimeField label="여는 시각" value={b.hours.open} onChange={(open) => hours({ open })} />
+        <TimeField label="닫는 시각" value={b.hours.close} onChange={(close) => hours({ close })} />
+        <TimeField label="마지막 주문" value={b.hours.lastOrder} onChange={(lastOrder) => hours({ lastOrder })} />
+      </div>
+      <fieldset className="ad-checks">
+        <legend>브레이크타임</legend>
+        <label>
+          <input type="checkbox" checked={Boolean(rest)} onChange={(e) => hours({ rest: e.target.checked ? { from: "15:30", to: "17:00", lastOrder: "15:00" } : null })} />
+          있어요
+        </label>
+      </fieldset>
+      {rest && (
+        <div className="ad-grid">
+          <TimeField label="쉬기 전 마지막 주문" value={rest.lastOrder} onChange={(lastOrder) => hours({ rest: { ...rest, lastOrder } })} />
+          <TimeField label="쉬기 시작" value={rest.from} onChange={(from) => hours({ rest: { ...rest, from } })} />
+          <TimeField label="다시 여는 시각" value={rest.to} onChange={(to) => hours({ rest: { ...rest, to } })} />
+        </div>
+      )}
+      <fieldset className="ad-checks">
+        <legend>매주 쉬는 요일</legend>
+        {DAY_NAMES.map((n, i) => (
+          <label key={n}>
+            <input type="checkbox" checked={closedDays.includes(i)} onChange={(e) => hours({ closedDays: e.target.checked ? [...closedDays, i].sort() : closedDays.filter((x) => x !== i) })} />
+            {n}
+          </label>
+        ))}
+      </fieldset>
+      <div className="ad-grid">
+        <Field label="전화번호">
+          <input value={b.phone} onChange={(e) => set({ phone: e.target.value })} />
+        </Field>
+        <Field label="찾아오는 길 한 줄">
+          <input value={b.way} onChange={(e) => set({ way: e.target.value })} />
+        </Field>
+      </div>
+      <Field label="주차">
+        <textarea value={b.parking} onChange={(e) => set({ parking: e.target.value })} />
+      </Field>
+      <Field label="기다리는 방법">
+        <textarea value={b.waiting} onChange={(e) => set({ waiting: e.target.value })} />
+      </Field>
+      <Field label="이 지점이라서 좋은 것" hint="한 줄에 하나씩">
+        <textarea value={b.good.join("\n")} onChange={(e) => set({ good: e.target.value.split("\n") })} />
+      </Field>
+      <Field label="알고 오시면 좋은 것" hint="한 줄에 하나씩">
+        <textarea value={b.know.join("\n")} onChange={(e) => set({ know: e.target.value.split("\n") })} />
+      </Field>
+      <p className="ad-bar">
+        <Said {...s} />
+        <button type="button" className="ad-save" disabled={s.busy || !dirty} onClick={save}>
+          {b.name} 저장하기
+        </button>
+      </p>
+    </section>
+  );
+}
+
+/* ── 공지 ─────────────────────────────────────────────────── */
+
+function Notices({ initial }: { initial: Notice[] }) {
+  const [list, setList] = useState(initial);
+  const [fresh, setFresh] = useState(0);
+  return (
+    <>
+      <p className="ad-help">기간 안에 있는 공지는 홈페이지 맨 위에 쪽지로 붙어요. 끝나는 날이 지나면 저절로 떨어져요.</p>
+      <NoticeForm
+        key={`new-${fresh}`}
+        onSaved={(n) => {
+          setList((l) => [n, ...l]);
+          setFresh(fresh + 1);
+        }}
+      />
+      {list.map((n) => (
+        <NoticeForm key={n.id} notice={n} onSaved={() => {}} onDeleted={() => setList((l) => l.filter((x) => x.id !== n.id))} />
+      ))}
+    </>
+  );
+}
+
+function NoticeForm({ notice, onSaved, onDeleted }: { notice?: Notice; onSaved: (n: Notice) => void; onDeleted?: () => void }) {
+  const [n, setN] = useState<Notice>(notice ?? { id: "", title: "", body: "", startAt: today(), endAt: today(), important: false, updatedAt: 0 });
+  const s = useSend();
+  const set = (patch: Partial<Notice>) => {
+    setN((x) => ({ ...x, ...patch }));
+    s.clear();
+  };
+  const save = async () => {
+    const { ok, id } = await s.send("/api/admin/notices", post(n));
+    if (ok && id) onSaved({ ...n, id });
+  };
+  const remove = async () => {
+    if (!confirm(`‘${n.title}’ 공지를 지울까요?`)) return;
+    const { ok } = await s.send(`/api/admin/notices?id=${encodeURIComponent(n.id)}`, { method: "DELETE" });
+    if (ok) onDeleted?.();
+  };
+  return (
+    <section className="ad-card">
+      <h2>{notice ? notice.title : "새 공지"}</h2>
+      <Field label="제목">
+        <input value={n.title} maxLength={80} onChange={(e) => set({ title: e.target.value })} />
+      </Field>
+      <Field label="자세한 내용 (없어도 돼요)">
+        <textarea value={n.body} onChange={(e) => set({ body: e.target.value })} />
+      </Field>
+      <div className="ad-grid">
+        <Field label="보여 주기 시작하는 날">
+          <input type="date" value={n.startAt} onChange={(e) => set({ startAt: e.target.value })} />
+        </Field>
+        <Field label="마지막 날">
+          <input type="date" value={n.endAt} onChange={(e) => set({ endAt: e.target.value })} />
+        </Field>
+      </div>
+      <fieldset className="ad-checks">
+        <legend>중요한 공지인가요?</legend>
+        <label>
+          <input type="checkbox" checked={n.important} onChange={(e) => set({ important: e.target.checked })} />
+          손님이 닫을 수 없게 늘 보여 주기
+        </label>
+      </fieldset>
+      <p className="ad-bar">
+        <Said {...s} />
+        {notice && (
+          <button type="button" className="ad-del" disabled={s.busy} onClick={remove}>
+            지우기
           </button>
         )}
-      </div>
-
-      {showNew && (
-        <NoticeForm
-          mode="create"
-          onSaved={(n) => {
-            upsertLocal(n);
-            setShowNew(false);
-          }}
-          onCancel={() => setShowNew(false)}
-        />
-      )}
-
-      {list.length === 0 && !showNew && (
-        <Card>
-          <p className="text-[14px] text-fg-muted">아직 등록된 공지가 없습니다.</p>
-        </Card>
-      )}
-
-      {list.map((n) => (
-        <NoticeForm key={n.id} mode="edit" initial={n} onSaved={upsertLocal} onDeleted={() => removeLocal(n.id)} />
-      ))}
-    </div>
-  );
-}
-
-const EMPTY_NOTICE: Notice = {
-  id: "",
-  title: "",
-  body: "",
-  startAt: "",
-  endAt: "",
-  important: false,
-  updatedAt: 0,
-};
-
-function todayYmd(): string {
-  const d = new Date();
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
-function NoticeForm({
-  mode,
-  initial,
-  onSaved,
-  onCancel,
-  onDeleted,
-}: {
-  mode: "create" | "edit";
-  initial?: Notice;
-  onSaved: (n: Notice) => void;
-  onCancel?: () => void;
-  onDeleted?: () => void;
-}) {
-  const seed: Notice =
-    initial ?? { ...EMPTY_NOTICE, startAt: todayYmd(), endAt: todayYmd() };
-  const [draft, setDraft] = useState<Notice>(seed);
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-
-  function set<K extends keyof Notice>(k: K, v: Notice[K]) {
-    setDraft((d) => ({ ...d, [k]: v }));
-    setMsg(null);
-  }
-
-  async function save() {
-    setSaving(true);
-    setMsg(null);
-    try {
-      const res = await fetch("/api/admin/notices", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: draft.id || undefined,
-          title: draft.title,
-          body: draft.body,
-          startAt: draft.startAt,
-          endAt: draft.endAt,
-          important: draft.important,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error ?? "save_failed");
-      const saved: Notice = { ...draft, id: data.id ?? draft.id, updatedAt: Date.now() };
-      onSaved(saved);
-      setMsg("저장되었습니다.");
-    } catch (e) {
-      setMsg("저장 실패: " + (e instanceof Error ? e.message : String(e)));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function del() {
-    if (!draft.id) return;
-    if (!confirm("이 공지를 삭제할까요?")) return;
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/admin/notices?id=${encodeURIComponent(draft.id)}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error ?? "delete_failed");
-      onDeleted?.();
-    } catch (e) {
-      setMsg("삭제 실패: " + (e instanceof Error ? e.message : String(e)));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Card>
-      <Field label="제목">
-        <input className={inputCls} value={draft.title} onChange={(e) => set("title", e.target.value)} />
-      </Field>
-      <Field label="내용" hint="줄바꿈 가능">
-        <textarea className={textareaCls} value={draft.body} onChange={(e) => set("body", e.target.value)} />
-      </Field>
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="시작일">
-          <input
-            type="date"
-            className={inputCls}
-            value={draft.startAt}
-            onChange={(e) => set("startAt", e.target.value)}
-          />
-        </Field>
-        <Field label="종료일">
-          <input
-            type="date"
-            className={inputCls}
-            value={draft.endAt}
-            onChange={(e) => set("endAt", e.target.value)}
-          />
-        </Field>
-      </div>
-      <label className="flex items-center gap-2 mb-3">
-        <input
-          type="checkbox"
-          checked={draft.important}
-          onChange={(e) => set("important", e.target.checked)}
-        />
-        <span className="text-[14px]">중요 공지로 강조 (다시 보지 않기 적용 X — 매번 표시)</span>
-      </label>
-
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="text-[13px] text-fg-muted">{msg ?? ""}</span>
-        <div className="flex gap-2">
-          {mode === "create" && onCancel && (
-            <button type="button" onClick={onCancel} className="btn btn--ghost btn--sm">
-              취소
-            </button>
-          )}
-          {mode === "edit" && (
-            <button
-              type="button"
-              onClick={del}
-              disabled={saving}
-              className="btn btn--ghost btn--sm"
-              style={{ color: "#b91c1c" }}
-            >
-              삭제
-            </button>
-          )}
-          <button type="button" onClick={save} disabled={saving} className="btn btn--primary btn--sm">
-            {saving ? "저장 중…" : "저장"}
-          </button>
-        </div>
-      </div>
-    </Card>
+        <button type="button" className="ad-save" disabled={s.busy || !n.title.trim()} onClick={save}>
+          {notice ? "저장하기" : "공지 올리기"}
+        </button>
+      </p>
+    </section>
   );
 }

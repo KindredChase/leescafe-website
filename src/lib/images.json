@@ -1,0 +1,222 @@
+{
+ "dish": {
+  "beer": {
+   "w": 377,
+   "h": 960
+  },
+  "blueberry-ade": {
+   "w": 704,
+   "h": 960
+  },
+  "chop-salad": {
+   "w": 960,
+   "h": 623
+  },
+  "cioppino": {
+   "w": 960,
+   "h": 796
+  },
+  "clam-chowder": {
+   "w": 960,
+   "h": 638
+  },
+  "cobb-salad": {
+   "w": 960,
+   "h": 574
+  },
+  "coleslaw": {
+   "w": 955,
+   "h": 846
+  },
+  "drip-coffee": {
+   "w": 960,
+   "h": 641
+  },
+  "french-fries": {
+   "w": 960,
+   "h": 939
+  },
+  "french-toast-1": {
+   "w": 960,
+   "h": 765
+  },
+  "french-toast-2": {
+   "w": 960,
+   "h": 735
+  },
+  "french-toast-3": {
+   "w": 960,
+   "h": 692
+  },
+  "garlic-bread": {
+   "w": 960,
+   "h": 845
+  },
+  "garlic-noodle": {
+   "w": 960,
+   "h": 576
+  },
+  "garlic-pasta": {
+   "w": 960,
+   "h": 774
+  },
+  "garlic-rice": {
+   "w": 955,
+   "h": 843
+  },
+  "grapefruit-juice": {
+   "w": 382,
+   "h": 960
+  },
+  "iced-coffee": {
+   "w": 742,
+   "h": 960
+  },
+  "lasagna": {
+   "w": 960,
+   "h": 579
+  },
+  "lees-potato": {
+   "w": 930,
+   "h": 875
+  },
+  "lemonade": {
+   "w": 676,
+   "h": 960
+  },
+  "mango-juice": {
+   "w": 680,
+   "h": 960
+  },
+  "mashed-potato": {
+   "w": 912,
+   "h": 952
+  },
+  "matcha-latte": {
+   "w": 697,
+   "h": 960
+  },
+  "meatball": {
+   "w": 960,
+   "h": 562
+  },
+  "meatball-b": {
+   "w": 960,
+   "h": 535
+  },
+  "orange-juice": {
+   "w": 381,
+   "h": 960
+  },
+  "raspberry-ade": {
+   "w": 701,
+   "h": 960
+  },
+  "red-wine": {
+   "w": 471,
+   "h": 960
+  },
+  "roast-chicken": {
+   "w": 960,
+   "h": 590
+  },
+  "taco-salad": {
+   "w": 960,
+   "h": 572
+  },
+  "vodka-macaroni": {
+   "w": 960,
+   "h": 680
+  },
+  "wagyu-steak": {
+   "w": 960,
+   "h": 768
+  },
+  "watermelon-juice": {
+   "w": 697,
+   "h": 960
+  },
+  "white-wine": {
+   "w": 476,
+   "h": 960
+  }
+ },
+ "photo": {
+  "pangyo-front": {
+   "w": 1079,
+   "h": 1081
+  },
+  "pangyo-rain": {
+   "w": 1079,
+   "h": 1143
+  },
+  "jeongja-snow": {
+   "w": 1079,
+   "h": 886
+  },
+  "jeongja-door": {
+   "w": 1012,
+   "h": 1080
+  },
+  "jeongja-hall": {
+   "w": 1079,
+   "h": 813
+  },
+  "yeouido-night": {
+   "w": 1079,
+   "h": 1318
+  },
+  "yeouido-day": {
+   "w": 1079,
+   "h": 1348
+  },
+  "oranges": {
+   "w": 1079,
+   "h": 1350
+  },
+  "towns-door": {
+   "w": 1079,
+   "h": 1350
+  },
+  "to-go-bag": {
+   "w": 1079,
+   "h": 1137
+  },
+  "snow": {
+   "w": 1079,
+   "h": 1297
+  },
+  "glass-door": {
+   "w": 1079,
+   "h": 1246
+  },
+  "window": {
+   "w": 1079,
+   "h": 1350
+  },
+  "table-full": {
+   "w": 1079,
+   "h": 1350
+  },
+  "coffee-cup": {
+   "w": 1079,
+   "h": 1080
+  },
+  "lights": {
+   "w": 1079,
+   "h": 970
+  },
+  "pangyo-terrace": {
+   "w": 1079,
+   "h": 940
+  },
+  "jeongja-in": {
+   "w": 1012,
+   "h": 950
+  },
+  "yeouido-bar": {
+   "w": 993,
+   "h": 1078
+  }
+ }
+}
