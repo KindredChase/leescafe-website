@@ -11,6 +11,7 @@ const config = {
     incrementalCache: r2IncrementalCache,
     queue: doQueue,
     tagCache: doShardedTagCache({ baseShardSize: 2 }),
+    enableCacheInterception: true, // 만들어 둔 쪽은 Next 서버를 켜지 않고 바로 내준다. 무료 요금제는 요청마다 CPU 10ms가 한도다
   }),
   buildCommand: "npx --no-install next build", // npm run build가 이 설정을 거치므로 next를 바로 부른다
 };
